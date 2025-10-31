@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Character Counter</title>
+</head>
+<body>
+  <h2>Enter Your Name</h2>
+  <input type="text" id="nameInput" placeholder="Enter name" />
+  <button onclick="countChars()">Count</button>
+  <p id="result"></p>
+
+  <script>
+    async function countChars() {
+      const name = document.getElementById("nameInput").value;
+      if (!name) {
+        document.getElementById("result").innerText = "Please enter a name.";
+        return;
+      }
+
+      try {
+        const response = await fetch("/api/count", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name }),
+        });
+
+        if (!response.ok) throw new Error("Backend not reachable");
+
+        const data = await response.json();
+        document.getElementById("result").innerText =
+          `Name: ${data.name}, Character Count: ${data.count}`;
+      } catch (error) {
+        document.getElementById("result").innerText = "Backend not reachable";
+      }
+    }
+  </script>
+</body>
+</html>
